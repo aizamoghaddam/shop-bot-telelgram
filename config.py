@@ -1,0 +1,6 @@
+import telebot
+
+
+BOT_TOKEN = '7928459088:AAGoBpNEK9YgWbTx2tgobil9WjDk7HrPEhY'
+ADMIN_IDS = [5304632888, 8093238643]
+bot = telebot.TeleBot(BOT_TOKEN)
