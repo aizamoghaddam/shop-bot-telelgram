@@ -1,10 +1,17 @@
 from config import *
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
+import database
+
+product_data = {
+    'name': '',
+    'description': '',
+    'price': 230404,
+    'image': ''
+}
 
 class PanelAdmin:
     def __init__(self, message):
         self.message = message
-        self.product_data = {}
 
 
     def show_panel_admin(self):
@@ -23,10 +30,15 @@ class PanelAdmin:
 
 
     def info_product(self, message):
+        print(message.text)
+        print(message)
+        product_data['name'] = message.text
+        print(product_data)
         bot.send_message(message.chat.id, 'مشخصات محصول را وارد کنید')
         bot.register_next_step_handler(message, self.image_product_menu)
 
     def image_product_menu(self, message):
+        product_data['description'] = message.text
         markup = InlineKeyboardMarkup()
         markup.row_width = 2
         markup.add(
@@ -42,14 +54,31 @@ class PanelAdmin:
 
 
     def save_product_with_image(self, message):
-        images = 'images/product_image_.jpg'
+        conn = database.connect_db()
+        cur = conn.cursor()
+
+        cur.execute("SELECT COALESCE(MAX(id), 0) FROM products;")
+        last_id = cur.fetchone()[0]
+        new_id = last_id + 1
+
+
+
+        new_name = f'images/product_image_{new_id}.jpg'
+
+        cur.close()
+        conn.close()
 
         if message.content_type == 'photo':
             photo = message.photo[-1]
             file_info = bot.get_file(photo.file_id)
             download_file = bot.download_file(file_info.file_path)
-            with open(images, 'wb') as new_file:
+            with open(new_name, 'wb') as new_file:
                 new_file.write(download_file)
+                product_data['image'] = new_name
+                print(product_data)
+                database.save_product(product_data)
+
+
 
 
 
