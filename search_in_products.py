@@ -50,9 +50,9 @@ class Search:
         if results:
             for row in results:
                 id = row[0]
-                title = row[1]  # فرض می‌کنیم نام محصول در اولین ستون است
+                title = row[1]
                 price = row[2]
-                description = row[3]  # توضیحات محصول در ستون دوم
+                description = row[3]
                 image_path = row[4]
                 category = row[5]
 

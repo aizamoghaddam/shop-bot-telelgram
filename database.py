@@ -101,7 +101,7 @@ def add_image_column():
     conn = connect_online_shop_db()
     cur = conn.cursor()
 
-    # اضافه کردن فیلد image از نوع VARCHAR برای ذخیره‌ی مسیر عکس
+
     cur.execute("ALTER TABLE products ADD COLUMN IF NOT EXISTS image VARCHAR(255);")
 
     conn.commit()
@@ -113,7 +113,7 @@ def add_category_column():
     conn = connect_online_shop_db()
     cur = conn.cursor()
 
-    # اضافه کردن فیلد image از نوع VARCHAR برای ذخیره‌ی مسیر عکس
+
     cur.execute("ALTER TABLE products ADD COLUMN IF NOT EXISTS category VARCHAR(255);")
 
     conn.commit()
