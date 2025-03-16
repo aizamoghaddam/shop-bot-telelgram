@@ -27,9 +27,9 @@ class PanelAdmin:
             InlineKeyboardButton('ارسال پیام همگانی', callback_data='Send_broadcast'),
             InlineKeyboardButton('قفل کردن چنل', callback_data='Set_Channel'),
             InlineKeyboardButton('حذف چنل', callback_data='Remove_channel'),
-            InlineKeyboardButton('ادیت محصول', callback_data='Edit_product'),
             InlineKeyboardButton('حذف محصول', callback_data='Remove_product'),
-            InlineKeyboardButton('اضاف کردن کتگوری', callback_data='Add_category')
+            InlineKeyboardButton('اضاف کردن کتگوری', callback_data='Add_category'),
+            InlineKeyboardButton('حذف کردن کتگوری', callback_data='Remove_category'),
         )
         bot.send_message(self.message.chat.id, text, reply_markup=markup)
 
@@ -194,6 +194,35 @@ class PanelAdmin:
 
             else:
                 bot.send_message(self.message.chat.id, 'چنل پیدا نشد مطمعنی درست نوشتی؟ باید اسمی ک روی دکمه شیشه ای هست وارد کنی')
+
+
+    def get_id_for_remove_products(self):
+        bot.send_message(self.message.chat.id, 'آیدی دقیق محصول برای حذف رو بفرست')
+        bot.register_next_step_handler(self.message, self.remove_products)
+
+    def remove_products(self, message):
+        id = int(message.text)
+        database.delete_product(id)
+        bot.send_message(self.message.chat.id, 'محصول حذف شد')
+
+    def get_category_name_for_delete(self):
+        bot.send_message(self.message.chat.id, 'نام کتگوری رو بفرست')
+        bot.register_next_step_handler(self.message, self.remove_category)
+
+    def remove_category(self, message):
+        database.delete_category(message.text)
+        bot.send_message(self.message.chat.id, 'کتگوری با موفقیت حذف شد')
+
+    def get_name_for_add_category_to_database(self):
+        bot.send_message(self.message.chat.id, 'اسم کتگوری رو بفرست')
+        bot.register_next_step_handler(self.message, self.add_category_to_database)
+
+    def add_category_to_database(self, message):
+        database.save_category(message.text)
+        bot.send_message(self.message.chat.id, 'کتگوری با موفقیت اضاف شد')
+
+
+
 
 
 

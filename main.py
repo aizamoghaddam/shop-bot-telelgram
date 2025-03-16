@@ -52,7 +52,7 @@ def main_menu():
         InlineKeyboardButton("🛒 مشاهده محصولات", callback_data="view_products"),
         # InlineKeyboardButton("📦 سفارشات من", callback_data="my_orders"),
         # InlineKeyboardButton("🎮 گیمیفیکیشن", callback_data="gamification"),
-        # InlineKeyboardButton("⚙ تنظیمات", callback_data="settings")
+        # InlineKeyboardButton("⚙ تنظیمات", callback_data="settings"),
     )
     return markup
 
@@ -103,16 +103,6 @@ def callback_query(call):
         bot.send_message(call.message.chat.id, "developing")
     elif call.data == "settings":
         bot.send_message(call.message.chat.id, "developing")
-    elif call.data == "List_of_bags":
-        send_menu_class.bags_section()
-    elif call.data == "List_of_shoes":
-        send_menu_class.shoes_session()
-    elif call.data == "List_of_clothes":
-        send_menu_class.clothes_section()
-    elif call.data == "Pants_list":
-        send_menu_class.pants_session()
-    elif call.data == "Underwear_list":
-        send_menu_class.underwear_section()
     elif call.data == "Add_product":
         admin_panel.add_product()
     elif call.data == 'add_image_for_product_yes':
@@ -133,18 +123,18 @@ def callback_query(call):
         admin_panel.get_button_name_for_set_channel()
     elif call.data == 'Remove_channel':
         admin_panel.get_info_for_remove_channel()
-    elif call.data == 'Edit_product':
-        pass
     elif call.data == 'Remove_product':
-        pass
+        admin_panel.get_id_for_remove_products()
     elif call.data == 'Add_category':
-        admin_panel.get_name_category()
+        admin_panel.get_name_for_add_category_to_database()
     elif call.data.startswith('category_'):
         search.search_with_category(call.data)
     elif call.data == 'add_category_for_product_yes':
         admin_panel.get_category()
     elif call.data == 'no_category':
         admin_panel.image_product_menu(call.data)
+    elif call.data == 'Remove_category':
+        admin_panel.get_category_name_for_delete()
 
 
 
@@ -178,32 +168,6 @@ class ViewProducts:
         markup.add(*buttons)
         bot.send_message(self.message.chat.id, text, reply_markup=markup)
 
-
-    # def bags_section(self):
-    #     text = 'شما ب بخش کیف ها هدایت شدید میتونید ب این صورت سرچ کنید'
-    #
-    #     bot.send_message(self.message.chat.id, text)
-    #
-    # def shoes_session(self):
-    #     text = 'شما ب بخش کفش ها هدایت شدید میتونید ب این صورت سرچ کنید'
-    #
-    #     bot.send_message(self.message.chat.id, text)
-    #
-    # def clothes_section(self):
-    #     text = 'شما ب بخش لباس ها هدایت شدید میتونید ب این صورت سرچ کنید'
-    #
-    #     bot.send_message(self.message.chat.id, text)
-    #
-    # def pants_session(self):
-    #     text = 'شما ب بخش شلوار ها هدایت شدید میتونید ب این صورت سرچ کنید'
-    #
-    #     bot.send_message(self.message.chat.id, text)
-    #
-    # def underwear_section(self):
-    #     text = 'شما ب بخش لباس زیر ها هدایت شدید میتونید ب این صورت سرچ کنید'
-    #
-    #     bot.send_message(self.message.chat.id, text)
-    #
 
 
 while True:

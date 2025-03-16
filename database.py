@@ -1,10 +1,14 @@
 import psycopg2
+import os
+
 
 DB_NAME = 'onlineshopdb'
 DB_USER = 'onlineshopuser'
 DB_PASS = 'aiza0062218'
 DB_HOST = 'localhost'
 DB_PORT = '5432'
+
+folder_path = "images"
 
 def connect_online_shop_db():
     try:
@@ -145,7 +149,43 @@ def save_category(category_name):
 
 
 
-add_category_column()
+def delete_product(product_id):
+    conn = connect_online_shop_db()
+    cur = conn.cursor()
+
+    cur.execute(f"DELETE FROM products WHERE id = %s", (product_id, ))
+    conn.commit()
+
+    product_id_str = str(product_id)
+
+    for filename in os.listdir(folder_path):
+        c = filename.split("_")[-1].replace(".jpg", "")
+        if filename.split("_")[-1].replace(".jpg", "") == product_id_str:
+            file_path = os.path.join(folder_path, filename)
+            print(file_path)
+            os.remove(file_path)
+
+
+
+    cur.close()
+    conn.close()
+
+
+def delete_category(name_category):
+    conn = connect_online_shop_db()
+    cur = conn.cursor()
+
+    cur.execute('DELETE FROM categorys WHERE category = %s', (name_category, ))
+
+    conn.commit()
+
+    conn.close()
+    cur.close()
+
+
+
+
+# add_category_column()
 # create_table_category()
 # create_table_product()
 # add_image_column()
