@@ -5,7 +5,7 @@ from config import *
 import time
 from panel_admin import PanelAdmin
 from search_in_products import Search
-
+from user_pannel import UserPanel
 
 
 def is_member(user_id):
@@ -50,9 +50,9 @@ def main_menu():
     markup.add(
         InlineKeyboardButton('جست جو در فروشگاه 🛒', callback_data='search_in_product'),
         InlineKeyboardButton("🛒 مشاهده محصولات", callback_data="view_products"),
-        # InlineKeyboardButton("📦 سفارشات من", callback_data="my_orders"),
+        InlineKeyboardButton("📦 سبد خرید من", callback_data="my_orders"),
         # InlineKeyboardButton("🎮 گیمیفیکیشن", callback_data="gamification"),
-        # InlineKeyboardButton("⚙ تنظیمات", callback_data="settings"),
+        InlineKeyboardButton("⚙ تنظیمات / ثبت اطلاعات", callback_data="settings"),
     )
     return markup
 
@@ -93,12 +93,13 @@ def callback_query(call):
     admin_panel = PanelAdmin(call.message)
     send_menu_class = ViewProducts(call.message)
     search = Search(call.message)
+    user_panel = UserPanel(call.message)
     if call.data == "search_in_product":
         search.send_menu_search_in_all_products()
     elif call.data == "view_products":
         send_menu_class.show_menu()
     elif call.data == "my_orders":
-        bot.send_message(call.message.chat.id, "developing")
+        user_panel.show_product_in_cart()
     elif call.data == "gamification":
         bot.send_message(call.message.chat.id, "developing")
     elif call.data == "settings":
@@ -109,8 +110,8 @@ def callback_query(call):
         admin_panel.get_image()
     elif call.data == 'add_image_for_product_no':
         admin_panel.save_product_without_image()
-    elif call.data == 'Add_to_cart':
-        pass
+    elif call.data.startswith('Add_to_cart'):
+        user_panel.add_to_cart(call.data)
     elif call.data == 'Direct_purchase':
         pass
     elif call.data == 'Show_number_users':
@@ -135,6 +136,10 @@ def callback_query(call):
         admin_panel.image_product_menu(call.data)
     elif call.data == 'Remove_category':
         admin_panel.get_category_name_for_delete()
+    elif call.data.startswith('show_product_with_id_in_cart'):
+        user_panel.show_product_with_id(call.data)
+    elif call.data.startswith('remove_from_cart'):
+        user_panel.remove_from_cart(call.data)
 
 
 

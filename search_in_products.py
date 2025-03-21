@@ -114,9 +114,9 @@ def handle_product_selection(message):
 
         if results:
             markup = InlineKeyboardMarkup(row_width=2)
-            button1 = InlineKeyboardButton('خرید مستقیم', callback_data='Direct_purchase')
-            button2 = InlineKeyboardButton('افزودن ب سبد خرید', callback_data='Add_to_cart')
-            markup.add(button1, button2)
+
+            button1 = InlineKeyboardButton('افزودن ب سبد خرید', callback_data=f'Add_to_cart_{search_id}')
+            markup.add(button1)
             for row in results:
                 title = row[0]
                 price = row[1]

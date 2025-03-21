@@ -61,7 +61,8 @@ def create_table_user():
         cur.execute("""
             CREATE TABLE IF NOT EXISTS users (
                 id SERIAL PRIMARY KEY,
-                chat_id TEXT
+                chat_id TEXT,
+                cart INTEGER[]
             )
         """)
         conn.commit()
