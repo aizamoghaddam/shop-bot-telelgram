@@ -1,6 +1,9 @@
 """
 add to cart and setting sing up or information users
 """
+from functools import partial
+
+from sympy.physics.units.definitions.dimension_definitions import information
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, InlineQueryResultArticle, InputTextMessageContent
 from config import *
 import re
@@ -15,87 +18,208 @@ class UserPanel:
         self.message = message
 
     def add_to_cart(self, data):
-        id = int(re.sub(r'[^0-9]', '', data))
-        chat_id = str(self.message.chat.id)
+        try:
+            id = int(re.sub(r'[^0-9]', '', data))
+            chat_id = str(self.message.chat.id)
 
-        conn =database.connect_online_shop_db()
-        cur = conn.cursor()
+            conn =database.connect_online_shop_db()
+            cur = conn.cursor()
 
-        cur.execute("UPDATE users SET cart = COALESCE(cart, '{}') WHERE chat_id = %s", (chat_id,))
+            cur.execute("UPDATE users SET cart = COALESCE(cart, '{}') WHERE chat_id = %s", (chat_id,))
 
-        cur.execute("UPDATE users SET cart = array_append(cart, %s) WHERE chat_id = %s", (id, chat_id))
-        conn.commit()
+            cur.execute("UPDATE users SET cart = array_append(cart, %s) WHERE chat_id = %s", (id, chat_id))
+            conn.commit()
 
-        cur.close()
-        conn.close()
+            cur.close()
+            conn.close()
 
-        bot.send_message(self.message.chat.id, 'ب سبد خرید با موفقیت اضاف شد')
+            bot.send_message(self.message.chat.id, 'محصول ب سبد خرید با موفقیت اضاف شد')
 
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
 
     def show_product_in_cart(self):
-        chat_id = str(self.message.chat.id)
+        try:
+            chat_id = str(self.message.chat.id)
 
-        conn = database.connect_online_shop_db()
-        cur = conn.cursor()
+            conn = database.connect_online_shop_db()
+            cur = conn.cursor()
 
-        cur.execute("SELECT cart FROM users WHERE chat_id = %s", (chat_id,))
-        cart = cur.fetchone()
+            cur.execute("SELECT cart FROM users WHERE chat_id = %s", (chat_id,))
+            cart = cur.fetchone()
 
-        if cart is not None and cart[0]:
-            cart_items = cart[0]
-            markup = InlineKeyboardMarkup(row_width=2)
-            for item in cart_items:
-                markup.add(InlineKeyboardButton(f'محصول با آیدی: {item}', callback_data=f'show_product_with_id_in_cart{item}'))
+            if cart is not None and cart[0]:
+                cart_items = cart[0]
+                markup = InlineKeyboardMarkup(row_width=2)
+                for item in cart_items:
+                    markup.add(InlineKeyboardButton(f'محصول با آیدی: {item}', callback_data=f'show_product_with_id_in_cart{item}'))
 
-            bot.send_message(self.message.chat.id, 'محصولات در سبد خرید:', reply_markup=markup)
+                bot.send_message(self.message.chat.id, 'محصولات در سبد خرید:', reply_markup=markup)
+            else:
+                bot.send_message(self.message.chat.id, 'محصولی ب سبد خرید اضاف نکرده اید')
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
+
+
 
     def show_product_with_id(self, data):
-        id = int(re.sub(r'[^0-9]', '', data))
-        chat_id = str(self.message.chat.id)
-        search_id = f'{id}'
+        try:
+            id = int(re.sub(r'[^0-9]', '', data))
+            chat_id = str(self.message.chat.id)
+            search_id = f'{id}'
 
-        conn = database.connect_online_shop_db()
-        cur = conn.cursor()
+            conn = database.connect_online_shop_db()
+            cur = conn.cursor()
 
-        cur.execute("SELECT name, price, description, image FROM products WHERE id = %s", (search_id,))
+            cur.execute("SELECT name, price, description, image FROM products WHERE id = %s", (search_id,))
 
-        results = cur.fetchall()
+            results = cur.fetchall()
 
-        if results:
-            markup = InlineKeyboardMarkup()
-            markup.add(InlineKeyboardButton('حذف از سبد خرید', callback_data=f'remove_from_cart{id}'))
-            for row in results:
-                title = row[0]
-                price = row[1]
-                description = row[2]
-                image_path = row[3]
-                caption = (f"name: {title}\n\ncaption={description}\n\nprice: {price}")
+            if results:
+                markup = InlineKeyboardMarkup()
+                markup.add(InlineKeyboardButton('حذف از سبد خرید', callback_data=f'remove_from_cart{id}'))
+                for row in results:
+                    title = row[0]
+                    price = row[1]
+                    description = row[2]
+                    image_path = row[3]
+                    caption = (f"name: {title}\n\ncaption={description}\n\nprice: {price}")
 
-                if image_path:
-                    bot.send_photo(self.message.chat.id, open(image_path, 'rb'), caption=caption, reply_markup=markup)
-                else:
-                    bot.send_message(self.message.chat.id, caption, reply_markup=markup)
+                    if image_path:
+                        bot.send_photo(self.message.chat.id, open(image_path, 'rb'), caption=caption, reply_markup=markup)
+                    else:
+                        bot.send_message(self.message.chat.id, caption, reply_markup=markup)
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
 
 
     def remove_from_cart(self, data):
-        id = int(re.sub(r'[^0-9]', '', data))
-        chat_id = str(self.message.chat.id)
-        search_id = f'{id}'
+        try:
+            id = int(re.sub(r'[^0-9]', '', data))
+            chat_id = str(self.message.chat.id)
+            search_id = f'{id}'
 
-        conn = database.connect_online_shop_db()
-        cur = conn.cursor()
+            conn = database.connect_online_shop_db()
+            cur = conn.cursor()
 
-        cur.execute("""
-            UPDATE users 
-            SET cart = array_remove(cart, %s)
-            WHERE chat_id = %s
-        """, (search_id, chat_id))
+            cur.execute("""
+                UPDATE users 
+                SET cart = array_remove(cart, %s)
+                WHERE chat_id = %s
+            """, (search_id, chat_id))
 
-        conn.commit()
+            conn.commit()
 
-        cur.close()
-        conn.close()
-        bot.send_message(self.message.chat.id, 'محصول از سبد خرید حذف شد')
+            cur.close()
+            conn.close()
+            bot.send_message(self.message.chat.id, 'محصول از سبد خرید حذف شد')
+
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
+
+
+
+
+    """
+        از اینجا ب بعد مربوط ب بخش تنظیمات و ثبت یوزر هست تا جایی ک مشخص میکنم
+    """
+    def send_menu_user_data(self):
+        try:
+            chat_id = str(self.message.chat.id)
+            markup = InlineKeyboardMarkup(row_width=2)
+            markup.add(
+                InlineKeyboardButton('نام و نام خوانوادگی', callback_data='in_setting_add_name'),
+                InlineKeyboardButton('آدرس', callback_data='in_setting_add_address'),
+                InlineKeyboardButton('ایمیل', callback_data='in_setting_add_email'),
+                InlineKeyboardButton('شماره تلفن', callback_data='in_setting_add_phone'),
+            )
+
+            conn = database.connect_online_shop_db()
+            cur = conn.cursor()
+
+            cur.execute("SELECT username, address, email, phone_number FROM users WHERE chat_id = %s", (chat_id,))
+            rsult = cur.fetchall()
+            for row in rsult:
+                name = row[0]
+                address = row[1]
+                email = row[2]
+                phone_number = row[3]
+
+
+
+            bot.send_message(self.message.chat.id, f' نام و نام خوانوادگی : {name}\n\n آدرس : {address}\n\n ایمیل : {email}\n\n شماره تلفن : {phone_number}', reply_markup=markup)
+
+            conn.commit()
+            cur.close()
+            conn.close()
+
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
+
+    def get_name_in_user_panel(self):
+        try:
+            bot.send_message(self.message.chat.id, 'نام جدید را بفرست')
+            bot.register_next_step_handler(self.message, partial(self.information_recording, type='username'))
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
+
+
+    def get_address_in_user_panel(self):
+        try:
+            bot.send_message(self.message.chat.id, 'آدرس جدید را بفرست')
+            bot.register_next_step_handler(self.message, partial(self.information_recording, type='address'))
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
+
+
+    def get_phone_number_in_user_panel(self):
+        try:
+            bot.send_message(self.message.chat.id, 'شماره تلفن جدید را بفرست')
+            bot.register_next_step_handler(self.message, partial(self.information_recording, type='phone_number'))
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
+
+
+    def get_email_in_user_panel(self):
+        try:
+            bot.send_message(self.message.chat.id, 'ایمیل جدید را بفرست')
+            bot.register_next_step_handler(self.message, partial(self.information_recording, type='email'))
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
+
+
+
+
+    def information_recording(self, data, type):
+        try:
+            if data.text != '/start':
+                chat_id = str(self.message.chat.id)
+                field = type
+                data = data.text
+
+
+                conn = database.connect_online_shop_db()
+                cur = conn.cursor()
+
+                query = f"""
+                    UPDATE users
+                    SET {field} = %s
+                    WHERE chat_id = %s
+                """
+
+                cur.execute(query, (data, chat_id))
+
+                conn.commit()
+                bot.send_message(self.message.chat.id, 'اطلاعات با موفقیت آپدیت شد!')
+                conn.close()
+                cur.close()
+            else:
+                bot.send_message(self.message.chat.id, 'نام نمیتواند کامند باشد مجدد تلاش کنید!')
+
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
+
+
 
 
 

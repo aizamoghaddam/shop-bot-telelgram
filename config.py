@@ -8,3 +8,11 @@ bot = telebot.TeleBot(BOT_TOKEN)
 CHANNEL_IDS = {
 
 }
+
+
+
+def send_massage_safe(chat_id, text, **kwargs):
+    try:
+        bot.send_message(chat_id, text, **kwargs)
+    except Exception as e:
+        print(f"❌ خطا در ارسال پیام به {chat_id}: {e}")

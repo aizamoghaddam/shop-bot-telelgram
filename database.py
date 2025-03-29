@@ -52,136 +52,169 @@ def create_table_product():
 
 
 def create_table_user():
-    conn = connect_online_shop_db()
-    if conn is None:
-        return
-
     try:
-        cur = conn.cursor()
-        cur.execute("""
-            CREATE TABLE IF NOT EXISTS users (
-                id SERIAL PRIMARY KEY,
-                chat_id TEXT,
-                cart INTEGER[]
-            )
-        """)
-        conn.commit()
-        print("جدول user با موفقیت ایجاد شد.")
-    except psycopg2.Error as e:
-        print("خطا در ایجاد جدول:", e)
-    finally:
-        if cur:
-            cur.close()
-        if conn:
-            conn.close()
+        conn = connect_online_shop_db()
+        if conn is None:
+            return
+
+        try:
+            cur = conn.cursor()
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS users (
+                    id SERIAL PRIMARY KEY,
+                    chat_id TEXT,
+                    cart INTEGER[],
+                    username TEXT,
+                    address TEXT,
+                    email TEXT,
+                    phone_number TEXT,
+                )
+            """)
+            conn.commit()
+            print("جدول user با موفقیت ایجاد شد.")
+        except psycopg2.Error as e:
+            print("خطا در ایجاد جدول:", e)
+        finally:
+            if cur:
+                cur.close()
+            if conn:
+                conn.close()
+    except Exception as e:
+        print( f'خطا در {e}')
 
 
 
 def create_table_category():
-    conn = connect_online_shop_db()
-    if conn is None:
-        return
-
     try:
-        cur = conn.cursor()
-        cur.execute("""
-            CREATE TABLE IF NOT EXISTS categorys (
-                id SERIAL PRIMARY KEY,
-                category TEXT
-            )
-        """)
-        conn.commit()
-        print("جدول کتگوری با موفقیت ایجاد شد.")
-    except psycopg2.Error as e:
-        print("خطا در ایجاد جدول:", e)
-    finally:
-        if cur:
-            cur.close()
-        if conn:
-            conn.close()
+        conn = connect_online_shop_db()
+        if conn is None:
+            return
+
+        try:
+            cur = conn.cursor()
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS categorys (
+                    id SERIAL PRIMARY KEY,
+                    category TEXT
+                )
+            """)
+            conn.commit()
+            print("جدول کتگوری با موفقیت ایجاد شد.")
+        except psycopg2.Error as e:
+            print("خطا در ایجاد جدول:", e)
+        finally:
+            if cur:
+                cur.close()
+            if conn:
+                conn.close()
+    except Exception as e:
+        print( f'خطا در {e}')
 
 
 
 def add_image_column():
-    conn = connect_online_shop_db()
-    cur = conn.cursor()
+    try:
+        conn = connect_online_shop_db()
+        cur = conn.cursor()
 
 
-    cur.execute("ALTER TABLE products ADD COLUMN IF NOT EXISTS image VARCHAR(255);")
+        cur.execute("ALTER TABLE products ADD COLUMN IF NOT EXISTS image VARCHAR(255);")
 
-    conn.commit()
-    cur.close()
-    conn.close()
+        conn.commit()
+        print('فیلد ایمیج با موفقت اضاف شد')
+        cur.close()
+        conn.close()
+    except Exception as e:
+        print( f'خطا در {e}')
+        print('خطا در اضاف کردن فیلد ایمیج')
 
 
 def add_category_column():
-    conn = connect_online_shop_db()
-    cur = conn.cursor()
+    try:
+        conn = connect_online_shop_db()
+        cur = conn.cursor()
 
 
-    cur.execute("ALTER TABLE products ADD COLUMN IF NOT EXISTS category VARCHAR(255);")
+        cur.execute("ALTER TABLE products ADD COLUMN IF NOT EXISTS category VARCHAR(255);")
 
-    conn.commit()
-    cur.close()
-    conn.close()
+        conn.commit()
+        print('فیلد کتگوری در تیبل محصولات با موفقیت اضاف شد')
+        cur.close()
+        conn.close()
+    except Exception as e:
+        print( f'خطا در {e}')
+        print('خطا در اضاف کردن فیلد کتگوری در تیبل محصولات')
 
 
 
 def save_product(product_data):
-    conn = connect_online_shop_db()
-    cur = conn.cursor()
-    cur.execute("INSERT INTO products (name, description, price, image, category) VALUES (%s, %s, %s, %s, %s)",
-                (product_data['name'], product_data['description'], product_data['price'], product_data['image'], product_data['category']))
-    conn.commit()
-    cur.close()
-    conn.close()
+    try:
+        conn = connect_online_shop_db()
+        cur = conn.cursor()
+        cur.execute("INSERT INTO products (name, description, price, image, category) VALUES (%s, %s, %s, %s, %s)",
+                    (product_data['name'], product_data['description'], product_data['price'], product_data['image'], product_data['category']))
+        conn.commit()
+        cur.close()
+        conn.close()
+    except Exception as e:
+        print( f'خطا در {e}')
+
 
 
 def save_category(category_name):
-    conn = connect_online_shop_db()
-    cur = conn.cursor()
+    try:
+        conn = connect_online_shop_db()
+        cur = conn.cursor()
 
-    cur.execute("INSERT INTO categorys (category) VALUES (%s);", (category_name,))
+        cur.execute("INSERT INTO categorys (category) VALUES (%s);", (category_name,))
 
-    conn.commit()
+        conn.commit()
 
-    cur.close()
-    conn.close()
+        cur.close()
+        conn.close()
+    except Exception as e:
+        print( f'خطا در {e}')
 
 
 
 def delete_product(product_id):
-    conn = connect_online_shop_db()
-    cur = conn.cursor()
+    try:
+        conn = connect_online_shop_db()
+        cur = conn.cursor()
 
-    cur.execute(f"DELETE FROM products WHERE id = %s", (product_id, ))
-    conn.commit()
+        cur.execute(f"DELETE FROM products WHERE id = %s", (product_id, ))
+        conn.commit()
 
-    product_id_str = str(product_id)
+        product_id_str = str(product_id)
 
-    for filename in os.listdir(folder_path):
-        c = filename.split("_")[-1].replace(".jpg", "")
-        if filename.split("_")[-1].replace(".jpg", "") == product_id_str:
-            file_path = os.path.join(folder_path, filename)
-            print(file_path)
-            os.remove(file_path)
+        for filename in os.listdir(folder_path):
+            c = filename.split("_")[-1].replace(".jpg", "")
+            if filename.split("_")[-1].replace(".jpg", "") == product_id_str:
+                file_path = os.path.join(folder_path, filename)
+                print(file_path)
+                os.remove(file_path)
 
 
 
-    cur.close()
-    conn.close()
+        cur.close()
+        conn.close()
+    except Exception as e:
+        print( f'خطا در {e}')
 
 
 def delete_category(name_category):
-    conn = connect_online_shop_db()
-    cur = conn.cursor()
+    try:
+        conn = connect_online_shop_db()
+        cur = conn.cursor()
 
-    cur.execute('DELETE FROM categorys WHERE category = %s', (name_category, ))
+        cur.execute('DELETE FROM categorys WHERE category = %s', (name_category, ))
 
-    conn.commit()
+        conn.commit()
 
-    conn.close()
-    cur.close()
+        conn.close()
+        cur.close()
+    except Exception as e:
+        print( f'خطا در {e}')
 
 
 
