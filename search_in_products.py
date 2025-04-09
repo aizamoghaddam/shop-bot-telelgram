@@ -13,7 +13,7 @@ class Search:
     def send_menu_search_in_all_products(self):
         try:
             text = ('به بخش جست جو در فروشگاه خوش آمدید\n'
-                    'در این بخش شما میتوانید بر اثاث نام محصول آن را جست جو کنید \n'
+                    'در این بخش شما میتوانید بر اساس نام محصول آن را جست جو کنید \n'
                     'فقط کافیست روی دکمه زیر کلیک کنید و نام محصول را بنویسید\n')
             markup = InlineKeyboardMarkup()
             button = InlineKeyboardButton(text='برای شروع جست جو کلیک کنید', switch_inline_query_current_chat='')
@@ -109,41 +109,45 @@ class Search:
 
 @bot.message_handler(func=lambda message: not message.text.startswith('/'))
 def handle_product_selection(message):
-    if message.text.startswith("🛍️"):
-        result = int(re.sub(r'[^0-9]', '', message.text))
-        print(result)
+    try:
+        if message.text.startswith("🛍️"):
+            result = int(re.sub(r'[^0-9]', '', message.text))
+            print(result)
 
 
 
 
-        conn = database.connect_online_shop_db()
-        cur = conn.cursor()
-        search_id = f'{result}'
+            conn = database.connect_online_shop_db()
+            cur = conn.cursor()
+            search_id = f'{result}'
 
-        # cur.execute("SELECT name, description, price FROM products WHERE name LIKE %s", ('%' + search_name + '%',))
-        cur.execute("SELECT name, price, description, image FROM products WHERE id = %s", (search_id,))
+            # cur.execute("SELECT name, description, price FROM products WHERE name LIKE %s", ('%' + search_name + '%',))
+            cur.execute("SELECT name, price, description, image FROM products WHERE id = %s", (search_id,))
 
-        results = cur.fetchall()
+            results = cur.fetchall()
 
 
-        if results:
-            markup = InlineKeyboardMarkup(row_width=2)
+            if results:
+                markup = InlineKeyboardMarkup(row_width=2)
 
-            button1 = InlineKeyboardButton('افزودن ب سبد خرید', callback_data=f'Add_to_cart_{search_id}')
-            markup.add(button1)
-            for row in results:
-                title = row[0]
-                price = row[1]
-                price_int = int(price)
-                price_ = f"{price_int:,}"
-                description = row[2]
-                image_path = row[3]
-                caption = (f"name: {title}\n\ncaption={description}\n\nprice: {price_} تومان ")
+                button1 = InlineKeyboardButton('افزودن ب سبد خرید', callback_data=f'Add_to_cart_{search_id}')
+                markup.add(button1)
+                for row in results:
+                    title = row[0]
+                    price = row[1]
+                    price_int = int(price)
+                    price_ = f"{price_int:,}"
+                    description = row[2]
+                    image_path = row[3]
+                    caption = (f"name: {title}\n\ncaption={description}\n\nprice: {price_} تومان ")
 
-                if image_path:
-                    bot.send_photo(message.chat.id, open(image_path, 'rb'), caption=caption, reply_markup=markup)
-                else:
-                    bot.send_message(message.chat.id, caption, reply_markup=markup)
+                    if image_path:
+                        bot.send_photo(message.chat.id, open(image_path, 'rb'), caption=caption, reply_markup=markup)
+                    else:
+                        bot.send_message(message.chat.id, caption, reply_markup=markup)
+
+    except Exception as e:
+        send_massage_safe(message.chat.id, f'خطا در {e}')
 
 
 

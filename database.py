@@ -276,4 +276,4 @@ def delete_category(name_category):
 # create_table_user()
 # add_data_gift_column()
 # add_gift()
-ensure_referrer_column()
+# ensure_referrer_column()

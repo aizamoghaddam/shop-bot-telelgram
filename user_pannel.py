@@ -128,139 +128,118 @@ class UserPanel:
             send_massage_safe(self.message.chat.id, f'خطا در {e}')
 
     def show_menu_gift_code(self):
-        print(
-            f"Inside show_menu_gift_code: product_id={product_id}, chat_id={chat_id_for_complete_the_purchase}")
-        markup = InlineKeyboardMarkup(row_width=2)
-        markup.add(
-            InlineKeyboardButton('بله', callback_data='get_gift_code'),
-            InlineKeyboardButton('خیر', callback_data='dont_have_gift_code'),
-        )
-        bot.send_message(self.message.chat.id, 'کد تخفیف میخوای اعمال کنی؟', reply_markup=markup)
+        try:
+            print(
+                f"Inside show_menu_gift_code: product_id={product_id}, chat_id={chat_id_for_complete_the_purchase}")
+            markup = InlineKeyboardMarkup(row_width=2)
+            markup.add(
+                InlineKeyboardButton('بله', callback_data='get_gift_code'),
+                InlineKeyboardButton('خیر', callback_data='dont_have_gift_code'),
+            )
+            bot.send_message(self.message.chat.id, 'کد تخفیف میخوای اعمال کنی؟', reply_markup=markup)
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
 
     def get_gift_code(self):
-        msg = bot.send_message(self.message.chat.id, 'کد تخفیف رو بفرست')
-        bot.register_next_step_handler(msg, self.save_gift_code)
+        try:
+            msg = bot.send_message(self.message.chat.id, 'کد تخفیف رو بفرست')
+            bot.register_next_step_handler(msg, self.save_gift_code)
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
 
     def dont_have_gift_code(self):
-        self.save_gift_code(message=None)  # تابع بعدی رو بدون کد صدا بزن
+        try:
+            self.save_gift_code(message=None)
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
 
     def save_gift_code(self, message):
-        if message:
-            code = message.text
-        else:
-            code = "ندارم"
+        try:
+            if message:
+                code = message.text
+            else:
+                code = "ندارم"
 
-        print(f"Saving gift code: product_id={product_id}, chat_id={chat_id_for_complete_the_purchase}")
-        self.finalize_purchase(code)
+            print(f"Saving gift code: product_id={product_id}, chat_id={chat_id_for_complete_the_purchase}")
+            self.finalize_purchase(code)
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
 
     def finalize_purchase(self, code):
-        # بررسی مقداردهی به متغیرها
-        print(f"finalize_purchase: product_id={product_id}, chat_id={chat_id_for_complete_the_purchase}")
+        try:
+            print(f"finalize_purchase: product_id={product_id}, chat_id={chat_id_for_complete_the_purchase}")
 
-        if product_id is None or chat_id_for_complete_the_purchase is None:
-            print("Error: product_id or chat_id is None.")
-            return  # جلوگیری از ادامه فرآیند اگر مقادیر مقداردهی نشده‌اند.
+            if product_id is None or chat_id_for_complete_the_purchase is None:
+                print("Error: product_id or chat_id is None.")
+                return
 
-        conn = database.connect_online_shop_db()
-        cur = conn.cursor()
-
-        # دریافت اطلاعات محصول
-        cur.execute("SELECT name, price, description, image FROM products WHERE id = %s", (product_id,))
-        product = cur.fetchall()
-
-        # دریافت اطلاعات کاربر
-        cur.execute("SELECT phone_number, address, username, email, chat_id FROM users WHERE chat_id = %s",
-                    (chat_id_for_complete_the_purchase,))
-        user_info = cur.fetchone()
-
-        if not (product and user_info):
-            bot.send_message(self.message.chat.id, 'خطا در دریافت اطلاعات کاربر یا محصول')
-            return
-
-        title, price, description, image_path = product[0]
-        phone_number, address, username, email, chat_id = user_info
-
-        caption = (
-            f"name: {title}\n"
-            f"caption: {description}\n"
-            f"price: {price}\n"
-            f"address: {address}\n"
-            f"username: {username}\n"
-            f"email: {email}\n"
-            f"code: {code}"
-        )
+            conn = database.connect_online_shop_db()
+            cur = conn.cursor()
 
 
-        # if image_path:
-        #     with open(image_path, 'rb') as photo:
-        #         for admin in ADMIN_IDS:
-        #             bot.send_photo(admin, photo, caption=f"ثبت سفارش جدید\n\n{caption}",
-        #                            reply_markup=InlineKeyboardMarkup().add(
-        #                                InlineKeyboardButton("پاسخ به مشتری", callback_data=f"reply")
-        #                            ))
+            cur.execute("SELECT name, price, description, image FROM products WHERE id = %s", (product_id,))
+            product = cur.fetchall()
 
-        if image_path:
-            for admin in ADMIN_IDS:
-                bot.send_photo(admin, open(image_path, 'rb'), caption=f"ثبت سفارش جدید\n\n{caption}",
-                   reply_markup=InlineKeyboardMarkup().add(
-                           InlineKeyboardButton("پاسخ ب مشتری", callback_data=f"Reply_to_the_customer_in_the_purchase_completion_panel{chat_id}"),
-                       ))
+
+            cur.execute("SELECT phone_number, address, username, email, chat_id FROM users WHERE chat_id = %s",
+                        (chat_id_for_complete_the_purchase,))
+            user_info = cur.fetchone()
+
+            if not (product and user_info):
+                bot.send_message(self.message.chat.id, 'خطا در دریافت اطلاعات کاربر یا محصول')
+                return
+
+            title, price, description, image_path = product[0]
+            phone_number, address, username, email, chat_id = user_info
+
+            caption = (
+                f"name: {title}\n"
+                f"caption: {description}\n"
+                f"price: {price}\n"
+                f"address: {address}\n"
+                f"username: {username}\n"
+                f"email: {email}\n"
+                f"code: {code}"
+            )
+
+
+            if image_path:
+                bot.send_message(chat_id_for_complete_the_purchase,
+                                 'تکمیل خرید برای ادمین ارسال شد لطفا منتظر پیگیری و پاسخگویی از سمت ادمین باشید🤍')
+                for admin in ADMIN_IDS:
+                    bot.send_photo(admin, open(image_path, 'rb'), caption=f"ثبت سفارش جدید\n\n{caption}",
+                       reply_markup=InlineKeyboardMarkup().add(
+                               InlineKeyboardButton("پاسخ ب مشتری", callback_data=f"Reply_to_the_customer_in_the_purchase_completion_panel{chat_id}"),
+                           ))
+
+            else:
+                bot.send_message(chat_id_for_complete_the_purchase,
+                                 'تکمیل خرید برای ادمین ارسال شد لطفا منتظر پیگیری و پاسخگویی از سمت ادمین باشید🤍')
+                for admin in ADMIN_IDS:
+                    bot.send_message(admin, f"ثبت سفارش جدید\n\n{caption}",
+                       reply_markup=InlineKeyboardMarkup().add(
+                               InlineKeyboardButton("پاسخ ب مشتری", callback_data=f"Reply_to_the_customer_in_the_purchase_completion_panel{chat_id}"),
+                           ))
+
+
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
 
 
     def complete_the_purchase(self, data):
-        # تنظیم مقادیر به درستی قبل از ادامه پروسه
-        global product_id
-        product_id = int(re.sub(r'[^0-9]', '', data))
-        global chat_id_for_complete_the_purchase
-        chat_id_for_complete_the_purchase = str(self.message.chat.id)
+        try:
 
-        # بررسی مقادیر پس از تنظیم
-        print(f"complete_the_purchase: product_id={product_id}, chat_id={chat_id_for_complete_the_purchase}")
-
-        self.show_menu_gift_code()
+            global product_id
+            product_id = int(re.sub(r'[^0-9]', '', data))
+            global chat_id_for_complete_the_purchase
+            chat_id_for_complete_the_purchase = str(self.message.chat.id)
 
 
-        #
-        # search_id = f'{id}'
-        # conn = database.connect_online_shop_db()
-        # cur = conn.cursor()
-        #
-        # cur.execute("SELECT name, price, description, image FROM products WHERE id = %s", (search_id,))
-        #
-        # product = cur.fetchall()
-        #
-        # cur.execute("SELECT phone_number, address, username, email FROM users WHERE chat_id = %s", (chat_id,))
-        #
-        # user_information = cur.fetchall()
-        #
-        # if product:
-        #     for row in user_information:
-        #         phone_number = row[0]
-        #         address = row[1]
-        #         username = row[2]
-        #         email = row[3]
-        #     for row in product:
-        #         title = row[0]
-        #         price = row[1]
-        #         description = row[2]
-        #         image_path = row[3]
-        #         caption = (f"name: {title}\n\ncaption={description}\n\nprice: {price}\n\naddress: {address}\n\nusername: {username}\n\nemail: {email}\n\ncode: {code_}")
-        #
-        #         if image_path:
-        #             for admin in ADMIN_IDS:
-        #                 bot.send_photo(admin, open(image_path, 'rb'), caption=f"ثبت سفارش جدید\n\n{caption}",
-        #                                reply_markup=InlineKeyboardMarkup().add(
-        #                                    InlineKeyboardButton("پاسخ ب مشتری", callback_data=f".۳غ۳۵"),
-        #                                ))
-        #
+            print(f"complete_the_purchase: product_id={product_id}, chat_id={chat_id_for_complete_the_purchase}")
 
-
-
-
-
-        # bot.send_message(user_id, "✅ اسکرین‌شات شما برای تایید ارسال شد. پس از بررسی، کد تخفیف دریافت خواهید کرد!")
-        #
-
+            self.show_menu_gift_code()
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
 
 
 
@@ -358,7 +337,7 @@ class UserPanel:
                 conn.close()
                 cur.close()
             else:
-                bot.send_message(self.message.chat.id, 'نام نمیتواند کامند باشد مجدد تلاش کنید!')
+                bot.send_message(self.message.chat.id, 'اطلاعات نمیتوانند کامند باشد مجدد تلاش کنید!')
 
         except Exception as e:
             send_massage_safe(self.message.chat.id, f'خطا در {e}')

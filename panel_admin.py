@@ -262,7 +262,8 @@ class PanelAdmin:
                 else:
                     bot.send_message(self.message.chat.id, 'چنل پیدا نشد مطمعنی درست نوشتی؟ باید اسمی ک روی دکمه شیشه ای هست وارد کنی')
         except Exception as e:
-            send_massage_safe(self.message.chat.id, f'خطا در {e}')
+            print(e)
+            # send_massage_safe(self.message.chat.id, f'خطا در {e}')
 
 
     def get_id_for_remove_products(self):
@@ -310,44 +311,60 @@ class PanelAdmin:
             send_massage_safe(self.message.chat.id, f'خطا در {e}')
 
     def Reply_to_the_customer_in_the_purchase_completion_panel(self, message):
-        customer_chat_id = int(re.sub(r'[^0-9]', '', message.data))
-        bot.send_message(message.message.chat.id, 'شما در حال پاسخ ب یوزر هستید پیام خود را ارسال کنید!')
-        bot.register_next_step_handler(self.message, partial(self.send_reply_to_the_customer_in_the_purchase_completion_panel, customer_chat_id=customer_chat_id))
+        try:
+            customer_chat_id = int(re.sub(r'[^0-9]', '', message.data))
+            bot.send_message(message.message.chat.id, 'شما در حال پاسخ ب یوزر هستید پیام خود را ارسال کنید!')
+            bot.register_next_step_handler(self.message, partial(self.send_reply_to_the_customer_in_the_purchase_completion_panel, customer_chat_id=customer_chat_id))
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
 
     def send_reply_to_the_customer_in_the_purchase_completion_panel(self, message, customer_chat_id):
-        bot.send_message(customer_chat_id, f'پاسخ از سمت ادمین ب تکمیل خرید شما: \n\n{message.text}')
+        try:
+            bot.send_message(customer_chat_id, f'پاسخ از سمت ادمین ب تکمیل خرید شما: \n\n{message.text}')
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
 
     def create_gift_code_for_admin(self):
-        chars = string.ascii_letters + string.digits
-        var1 = "1" + ''.join(random.choices(chars, k=4))
-        var2 = "2" + ''.join(random.choices(chars, k=4))
-        bot.send_message(self.message.chat.id, f"کد تخفیف های ساخته شده ؛ \n\n کد تخفیف ده درصد : {var1}\n\n کد تخفیف ۲۰ درصد: {var2}")
+        try:
+            chars = string.ascii_letters + string.digits
+            var1 = "1" + ''.join(random.choices(chars, k=4))
+            var2 = "2" + ''.join(random.choices(chars, k=4))
+            bot.send_message(self.message.chat.id, f"کد تخفیف های ساخته شده ؛ \n\n کد تخفیف ده درصد : {var1}\n\n کد تخفیف ۲۰ درصد: {var2}")
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
 
     def get_code_for_remove_gift_code(self):
-        bot.send_message(self.message.chat.id, 'کد تخفیفی ک میخوای حذف کنم رو بفرست')
-        bot.register_next_step_handler(self.message, self.remove_gift_code)
+        try:
+            bot.send_message(self.message.chat.id, 'کد تخفیفی ک میخوای حذف کنم رو بفرست')
+            bot.register_next_step_handler(self.message, self.remove_gift_code)
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
 
     def remove_gift_code(self, message):
-        code = message.text
+        try:
+            code = message.text
 
-        conn = database.connect_online_shop_db()
-        cursor = conn.cursor()
+            conn = database.connect_online_shop_db()
+            cursor = conn.cursor()
 
-        cursor.execute("SELECT id, gifts FROM users WHERE gifts::text LIKE %s", (f'%{code}%',))
-        rows = cursor.fetchall()
+            cursor.execute("SELECT id, gifts FROM users WHERE gifts::text LIKE %s", (f'%{code}%',))
+            rows = cursor.fetchall()
 
-        for row in rows:
-            user_id = row[0]
-            gifts = row[1]  # این یک لیسته
+            for row in rows:
+                user_id = row[0]
+                gifts = row[1]
 
-            # حذف آیتم‌هایی که شامل کد هستن
-            updated_gifts = [gift for gift in gifts if code not in gift]
 
-            # آپدیت دیتابیس
-            cursor.execute("UPDATE users SET gifts = %s WHERE id = %s", (updated_gifts, user_id))
-            print(f"✅ User {user_id} updated!")
+                updated_gifts = [gift for gift in gifts if code not in gift]
 
-        conn.commit()
-        cursor.close()
-        conn.close()
+
+                cursor.execute("UPDATE users SET gifts = %s WHERE id = %s", (updated_gifts, user_id))
+                print(f"✅ User {user_id} updated!")
+
+            conn.commit()
+            cursor.close()
+            conn.close()
+
+        except Exception as e:
+            send_massage_safe(self.message.chat.id, f'خطا در {e}')
 
