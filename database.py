@@ -111,6 +111,38 @@ def create_table_category():
         print( f'خطا در {e}')
 
 
+def add_data_gift_column():
+    try:
+        conn = connect_online_shop_db()
+        cur = conn.cursor()
+        cur.execute(
+            """
+            ALTER TABLE users
+            ADD COLUMN IF NOT EXISTS last_used DATE;
+            """
+        )
+        conn.commit()
+        cur.close()
+        conn.close()
+    except Exception as e:
+        print(e)
+
+
+
+def add_gift():
+    try:
+        conn = connect_online_shop_db()
+        cur = conn.cursor()
+        cur.execute("""
+            ALTER TABLE users
+            ADD COLUMN IF NOT EXISTS gifts TEXT[];
+        """)
+        conn.commit()
+        cur.close()
+        conn.close()
+    except Exception as e:
+        print(e)
+
 
 def add_image_column():
     try:
@@ -144,6 +176,24 @@ def add_category_column():
     except Exception as e:
         print( f'خطا در {e}')
         print('خطا در اضاف کردن فیلد کتگوری در تیبل محصولات')
+
+
+def ensure_referrer_column():
+    conn = connect_online_shop_db()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT column_name FROM information_schema.columns
+        WHERE table_name = 'users' AND column_name = 'referrer_id';
+    """)
+    exists = cursor.fetchone()
+
+    if not exists:
+        cursor.execute("ALTER TABLE users ADD COLUMN referrer_id TEXT;")
+        print("✅ ستون referrer_id اضافه شد.")
+
+    conn.commit()
+    conn.close()
 
 
 
@@ -224,3 +274,6 @@ def delete_category(name_category):
 # create_table_product()
 # add_image_column()
 # create_table_user()
+# add_data_gift_column()
+# add_gift()
+ensure_referrer_column()
